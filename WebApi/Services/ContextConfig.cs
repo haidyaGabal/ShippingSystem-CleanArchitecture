@@ -7,7 +7,13 @@ namespace WebApi.Services
     public class ContextConfig
     {
         private static readonly string seedAdminEmail = "admin@gmail.com";
-        private static readonly string[] roles = { "Admin", "User" };
+        public const string Admin = "Admin";
+        public const string Manager = "Manager";
+        public const string Operator = "Operator";
+        public const string User = "User";
+
+        public static readonly string[] roles = { Admin, Manager, Operator, User };
+   
 
         public static async Task SeedDataAsync(ShippingContext context,
             UserManager<ApplicationUser> userManager,
