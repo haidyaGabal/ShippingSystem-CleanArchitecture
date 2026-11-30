@@ -1,4 +1,5 @@
 ﻿using BL.DTOs;
+using BL.Services.Shipment;
 using DAL.Models;
 using Domains;
 using System;
@@ -12,6 +13,9 @@ namespace BL.Contracts.Shipment
 {
     public interface IShipmentsStatus : IBaseService<TbShipmentStatus, ShipmentStatusDTO>
     {
+      
+            Task<ShipmentStatusEnum?> GetCurrentStatus(Guid shipmentId);
         
+
     }
 }
