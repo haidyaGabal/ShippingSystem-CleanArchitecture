@@ -29,10 +29,24 @@ namespace BL.Services.Shipment
             _uow = uow;
             _userService = userService;
         }
-     
+        public async Task<ShipmentStatusEnum?> GetCurrentStatus(Guid shipmentId)
+        {
+            var statuses = await _repo.GetList(
+                s => s.ShipmentId == shipmentId);
+
+            var latestStatus = statuses
+                .OrderByDescending(s => s.CreatedDate)
+                .FirstOrDefault();
+
+            if (latestStatus == null)
+                return null;
+
+            return (ShipmentStatusEnum)latestStatus.CurrentState;
+        }
 
 
-      
+
+
     }
 
 }
