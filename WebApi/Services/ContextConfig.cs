@@ -1,4 +1,4 @@
-﻿using DAL;
+﻿
 using DAL.UserModels;
 using Microsoft.AspNetCore.Identity;
 
@@ -6,84 +6,161 @@ namespace WebApi.Services
 {
     public class ContextConfig
     {
-        private static readonly string seedAdminEmail = "admin@gmail.com";
+        private const string SeedAdminEmail = "admin@gmail.com";
+        private const string SeedManagerEmail = "manager@gmail.com";
+        private const string SeedOperatorEmail = "operator@gmail.com";
+
         public const string Admin = "Admin";
         public const string Manager = "Manager";
         public const string Operator = "Operator";
         public const string User = "User";
 
-        public static readonly string[] roles = { Admin, Manager, Operator, User };
-   
+        private static readonly string[] Roles =
+        {
+            Admin,
+            Manager,
+            Operator,
+            User
+        };
 
-        public static async Task SeedDataAsync(ShippingContext context,
+        public static async Task SeedDataAsync(
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             IConfiguration configuration)
         {
-            await SeedUserAsync(userManager, roleManager, configuration);
+            await SeedRolesAsync(roleManager);
+
+            await SeedAdminAsync(userManager, configuration);
+
+            await SeedManagerAsync(userManager, configuration);
+
+            await SeedOperatorAsync(userManager, configuration);
         }
 
-        private static async Task SeedUserAsync(UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager,
-            IConfiguration configuration)
+        // Seed Roles
+        private static async Task SeedRolesAsync(
+            RoleManager<IdentityRole> roleManager)
         {
-            // 1. Ensure roles exist
-            foreach (var role in roles)
+            foreach (var role in Roles)
             {
-                if (!await roleManager.RoleExistsAsync(role))
+                if (await roleManager.RoleExistsAsync(role))
+                    continue;
+
+                var result = await roleManager.CreateAsync(
+                    new IdentityRole(role));
+
+                if (!result.Succeeded)
                 {
-                    var roleResult = await roleManager.CreateAsync(new IdentityRole(role));
-                    if (!roleResult.Succeeded)
-                        throw new InvalidOperationException(
-                            $"Could not create role {role}: " +
-                            string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+                    throw new InvalidOperationException(
+                        $"Could not create role {role}: " +
+                        string.Join(", ",
+                            result.Errors.Select(e => e.Description)));
                 }
             }
+        }
 
-            // 2. Ensure admin user exists
-            var adminUser = await userManager.FindByEmailAsync(seedAdminEmail);
-            var seedPassword = configuration["Seed:AdminPassword"];
+        // Seed Admin
+        private static async Task SeedAdminAsync(
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuration)
+        {
+            await SeedUserAsync(
+                userManager,
+                configuration,
+                SeedAdminEmail,
+                "Admin",
+                "Admin",
+                "Seed:AdminPassword",
+                Admin);
+        }
 
-            if (adminUser == null)
+        // Seed Manager
+        private static async Task SeedManagerAsync(
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuration)
+        {
+            await SeedUserAsync(
+                userManager,
+                configuration,
+                SeedManagerEmail,
+                "Manager",
+                "Manager",
+                "Seed:ManagerPassword",
+                Manager);
+        }
+
+        // Seed Operator
+        private static async Task SeedOperatorAsync(
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuration)
+        {
+            await SeedUserAsync(
+                userManager,
+                configuration,
+                SeedOperatorEmail,
+                "Operator",
+                "Operator",
+                "Seed:OperatorPassword",
+                Operator);
+        }
+
+        // Shared method for creating users and assigning roles
+        private static async Task SeedUserAsync(
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuration,
+            string email,
+            string firstName,
+            string lastName,
+            string passwordKey,
+            string role)
+        {
+            var user = await userManager.FindByEmailAsync(email);
+
+            if (user == null)
             {
-                var adminPassword = seedPassword
-                    ?? throw new InvalidOperationException("Seed:AdminPassword is not set.");
+                var password = configuration[passwordKey];
 
-                adminUser = new ApplicationUser
+                if (string.IsNullOrWhiteSpace(password))
+                {
+                    throw new InvalidOperationException(
+                        $"{passwordKey} is not configured.");
+                }
+
+                user = new ApplicationUser
                 {
                     Id = Guid.NewGuid().ToString(),
-                    UserName = seedAdminEmail,
-                    Email = seedAdminEmail,
+                    UserName = email,
+                    Email = email,
                     EmailConfirmed = true,
-                    FirstName = "Admin",
-                    LastName = "Admin",
+                    FirstName = firstName,
+                    LastName = lastName,
                     Phone = "0000000000"
                 };
 
-                var result = await userManager.CreateAsync(adminUser, adminPassword);
+                var result = await userManager.CreateAsync(user, password);
+
                 if (!result.Succeeded)
+                {
                     throw new InvalidOperationException(
-                        "Could not create admin: " +
-                        string.Join(", ", result.Errors.Select(e => e.Description)));
-            }
-            else if (!string.IsNullOrEmpty(seedPassword) &&
-                     !await userManager.CheckPasswordAsync(adminUser, seedPassword))
-            {
-                // admin already exists: reset its password to the secret
-                var token = await userManager.GeneratePasswordResetTokenAsync(adminUser);
-                var reset = await userManager.ResetPasswordAsync(adminUser, token, seedPassword);
-                if (!reset.Succeeded)
-                    throw new InvalidOperationException(
-                        "Could not reset admin password: " +
-                        string.Join(", ", reset.Errors.Select(e => e.Description)));
+                        $"Could not create {role}: " +
+                        string.Join(", ",
+                            result.Errors.Select(e => e.Description)));
+                }
             }
 
-            // 3. Ensure the admin has the Admin role
-            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
-                await userManager.AddToRoleAsync(adminUser, "Admin");
-            // 3. Ensure the admin has the Admin role (even if the user already existed)
-            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
-                await userManager.AddToRoleAsync(adminUser, "Admin");
+            // Ensure user has the required role
+            if (!await userManager.IsInRoleAsync(user, role))
+            {
+                var result = await userManager.AddToRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not assign {role} role: " +
+                        string.Join(", ",
+                            result.Errors.Select(e => e.Description)));
+                }
+            }
         }
     }
 }
