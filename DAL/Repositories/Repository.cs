@@ -67,7 +67,7 @@ namespace DAL.Repositories
                     entity.Id = Guid.NewGuid();
 
                 entity.CreatedDate = DateTime.Now;
-                entity.CurrentState = 1;
+                entity.CurrentState = entity.CurrentState;
                // entity.CreatedBy = userId;
 
                 _dbSet.Add(entity);
