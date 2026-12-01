@@ -34,73 +34,75 @@ namespace Ui.Controllers
             return View();
         }
 
-            public async Task shipment()
-        {
-            Guid cityId = Guid.Parse("0522c52c-b1f2-4445-989c-a20882ed8af6");
-            Guid shipmentTypeId = Guid.Parse("79e3cdab-70df-408b-ba77-effaa45c6334");
+        //data for test
 
-            Guid shipingPackageId = Guid.Parse("6ecf05c2-98f9-4512-9903-57eeaea80e13");
+        //    public async Task shipment()
+        //{
+        //    Guid cityId = Guid.Parse("0522c52c-b1f2-4445-989c-a20882ed8af6");
+        //    Guid shipmentTypeId = Guid.Parse("79e3cdab-70df-408b-ba77-effaa45c6334");
 
-            var shipment = new ShipmentDTO
-            {
-                // Basic Info - NOTE: "ShipingDate" not "ShippingDate"
-                ShippingDate = DateTime.Now,  // ? Fixed: single 'p'
-                DeliveryDate = DateTime.Now.AddDays(3),
+        //    Guid shipingPackageId = Guid.Parse("6ecf05c2-98f9-4512-9903-57eeaea80e13");
 
-                // IDs
-                SenderId = Guid.Empty,
-                ReceiverId = Guid.Empty,
-                ShipingTypeId = shipmentTypeId,
-                ShipingPackagesId = shipingPackageId,  // ? Using valid package ID
+        //    var shipment = new ShipmentDTO
+        //    {
+        //        // Basic Info - NOTE: "ShipingDate" not "ShippingDate"
+        //        ShippingDate = DateTime.Now,  // ? Fixed: single 'p'
+        //        DeliveryDate = DateTime.Now.AddDays(3),
 
-                // Dimensions
-                Width = 30.5,
-                Height = 20.0,
-                Weight = 5.5,
-                Length = 40.0,
+        //        // IDs
+        //        SenderId = Guid.Empty,
+        //        ReceiverId = Guid.Empty,
+        //        ShipingTypeId = shipmentTypeId,
+        //        ShipingPackagesId = shipingPackageId,  // ? Using valid package ID
 
-                // Financial
-                PackageValue = 150.00m,
-                ShipingRate = 45.00m,
+        //        // Dimensions
+        //        Width = 30.5,
+        //        Height = 20.0,
+        //        Weight = 5.5,
+        //        Length = 40.0,
 
-                // Other
-                PaymentMethodId = null,
-                UserSubscriptionId = null,
-                TrackingNumber = 1234567890,
-                ReferenceId = Guid.NewGuid(),
+        //        // Financial
+        //        PackageValue = 150.00m,
+        //        ShipingRate = 45.00m,
 
-                // Sender Object
-                Sender = new UserSenderDTO
-                {
-                    UserId = Guid.NewGuid(),
-                    SenderName = "Ahmed Mohammed Al-Otaibi",
-                    Email = "ahmed@example.com",
-                    Phone = "+966501234567",
-                    CityId = cityId,
-                    Address = "King Fahd Road, Al Olaya District",
-                    PostalCode = "12345",
-                    OtherAddress = "Building 123, Floor 4",
-                    Contact = "Ahmed Mohammed",
-                    IsDefault = true
-                },
+        //        // Other
+        //        PaymentMethodId = null,
+        //        UserSubscriptionId = null,
+        //        TrackingNumber = 1234567890,
+        //        ReferenceId = Guid.NewGuid(),
 
-                // Receiver Object
-                Receiver = new UserReceiverDTO
-                {
-                    UserId = Guid.NewGuid(),
-                    ReceiverName = "Mohammed Saeed Al-Ghamdi",
-                    Email = "mohammed@example.com",
-                    Phone = "+966549876543",
-                    CityId = cityId,
-                    Address = "Al-Madinah Road, Al-Balad District",
-                    PostalCode = "54321",
-                    OtherAddress = "Commercial Center, Shop 45",
-                    Contact = "Mohammed Saeed"
-                }
-            };
+        //        // Sender Object
+        //        Sender = new UserSenderDTO
+        //        {
+        //            UserId = Guid.NewGuid(),
+        //            SenderName = "Ahmed Mohammed Al-Otaibi",
+        //            Email = "ahmed@example.com",
+        //            Phone = "+966501234567",
+        //            CityId = cityId,
+        //            Address = "King Fahd Road, Al Olaya District",
+        //            PostalCode = "12345",
+        //            OtherAddress = "Building 123, Floor 4",
+        //            Contact = "Ahmed Mohammed",
+        //            IsDefault = true
+        //        },
 
-            await _shipment1.Create(shipment);  // Add 'await' if method is async
-        }
+        //        // Receiver Object
+        //        Receiver = new UserReceiverDTO
+        //        {
+        //            UserId = Guid.NewGuid(),
+        //            ReceiverName = "Mohammed Saeed Al-Ghamdi",
+        //            Email = "mohammed@example.com",
+        //            Phone = "+966549876543",
+        //            CityId = cityId,
+        //            Address = "Al-Madinah Road, Al-Balad District",
+        //            PostalCode = "54321",
+        //            OtherAddress = "Commercial Center, Shop 45",
+        //            Contact = "Mohammed Saeed"
+        //        }
+        //    };
+
+        //    await _shipment1.Create(shipment);  // Add 'await' if method is async
+        //}
         
 
         //public iactionresult privacy()
