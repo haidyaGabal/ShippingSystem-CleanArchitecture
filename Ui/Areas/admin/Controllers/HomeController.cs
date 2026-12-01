@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Ui.Areas.admin.Controllers
 {
     [Area("admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Manager")]
 
     public class HomeController : Controller
     {
