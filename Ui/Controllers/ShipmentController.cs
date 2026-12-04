@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Ui.Controllers
 {
     [Authorize]
+    [Authorize(Roles = "Admin,Manager,Operator")]
     public class ShipmentController : Controller
     {
         private readonly ILogger<ShipmentController> _logger;
